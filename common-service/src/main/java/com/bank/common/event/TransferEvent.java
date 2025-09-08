@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
@@ -12,7 +13,10 @@ import java.util.Date;
 public class TransferEvent {
     private String type;
     private String fromAccount;
+    private String fromUser;
     private String toAccount;
+    private String toUser;
     private Double amount;
     private Date createdAt;
+    private String userName;
 }

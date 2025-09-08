@@ -44,6 +44,7 @@ dependencies {
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.mockito:mockito-core'
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
 }
 
 test {

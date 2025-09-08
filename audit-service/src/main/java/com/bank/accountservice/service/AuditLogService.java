@@ -5,7 +5,9 @@ import com.bank.accountservice.entity.AuditLog;
 import com.bank.accountservice.repository.AuditLogRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -27,6 +29,11 @@ public class AuditLogService {
     }
 
     public Page<AuditLog> getLogsByUsername(String username, Pageable pageable) {
-        return repository.findAllByUsername(username, pageable);
+        Pageable sortedPageable = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "timestamp")
+        );
+        return repository.findAllByUsername(username, sortedPageable);
     }
 }

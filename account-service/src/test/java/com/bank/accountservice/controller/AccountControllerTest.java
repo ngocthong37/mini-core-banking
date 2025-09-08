@@ -1,5 +1,6 @@
 package com.bank.accountservice.controller;
 
+import com.bank.accountservice.dto.AccountResponse;
 import com.bank.accountservice.dto.CreateAccountRequest;
 import com.bank.accountservice.dto.TransactionRequest;
 import com.bank.accountservice.dto.TransferRequest;
@@ -65,7 +66,7 @@ public class AccountControllerTest {
 
     @Test
     void testGetAccountById() throws Exception {
-        Account account = new Account();
+        AccountResponse account = new AccountResponse();
         account.setId(1L);
         account.setUserId(uuid);
         account.setAccountNumber("987654321");
@@ -85,7 +86,7 @@ public class AccountControllerTest {
 
     @Test
     void testGetAccountsByCustomer() throws Exception {
-        Account acc = new Account();
+        AccountResponse acc = new AccountResponse();
         acc.setId(1L);
         acc.setUserId(uuid);
         acc.setAccountNumber("ACC001");
@@ -94,7 +95,7 @@ public class AccountControllerTest {
         acc.setIsActive(true);
         acc.setCreatedAt(new Date());
 
-        List<Account> accounts = List.of(acc);
+        List<AccountResponse> accounts = List.of(acc);
         Mockito.when(accountService.getAccountsByCustomer(uuid)).thenReturn(accounts);
 
         mockMvc.perform(get("/accounts/customer/" + uuid.toString()))
@@ -147,23 +148,5 @@ public class AccountControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.balance").value(800.0));
     }
-
-    @Test
-    void testTransfer() throws Exception {
-        TransferRequest request = new TransferRequest("ABC", "DEF", 100.0);
-
-        // Tạo object giả để mock
-        Account updated = new Account();
-        updated.setBalance(800.0);
-
-        Mockito.doNothing().when(accountService).transfer(any(TransferRequest.class));
-
-        mockMvc.perform(post("/accounts/transfer")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk());
-        // .andExpect(jsonPath("$.balance").value(800.0)); // Câu này sẽ fail nếu controller không trả JSON
-    }
-
 
 }

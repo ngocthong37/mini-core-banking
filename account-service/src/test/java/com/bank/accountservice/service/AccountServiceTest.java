@@ -1,9 +1,6 @@
 package com.bank.accountservice.service;
 
-import com.bank.accountservice.dto.CreateAccountRequest;
-import com.bank.accountservice.dto.TransactionRequest;
-import com.bank.accountservice.dto.TransferRequest;
-import com.bank.accountservice.dto.UserResponse;
+import com.bank.accountservice.dto.*;
 import com.bank.accountservice.entity.Account;
 import com.bank.accountservice.repository.AccountRepository;
 import com.bank.accountservice.repository.httpclient.UserClient;
@@ -50,6 +47,8 @@ class AccountServiceTest {
 
     @Test
     void deposit_shouldIncreaseBalanceAndSendEvent() throws Exception {
+
+        // prepare data
         String accountNumber = "123456";
         double initial = 1000.0;
         double deposit = 5000.0;
@@ -64,6 +63,7 @@ class AccountServiceTest {
         request.setAmount(deposit);
         request.setAccountNumber(accountNumber);
 
+        // when
         // Mock repository
         when(accountRepository.findByAccountNumber(accountNumber)).thenReturn(Optional.of(account));
 
@@ -92,7 +92,10 @@ class AccountServiceTest {
 
     @Test
     void deposit_shouldThrowExceptionIfAccountNotFound() {
+        // prepare
         String accountNumber = "not-exist";
+
+        // when
         when(accountRepository.findByAccountNumber(accountNumber)).thenReturn(Optional.empty());
 
         TransactionRequest request = new TransactionRequest();
@@ -116,6 +119,7 @@ class AccountServiceTest {
         account.setBalance(initial);
         account.setUserId(userId);
 
+        // mock repository
         when(accountRepository.findByAccountNumber(accountNumber)).thenReturn(Optional.of(account));
         when(objectMapper.writeValueAsString(any(TransactionEvent.class))).thenReturn("mock-json");
 
@@ -132,6 +136,7 @@ class AccountServiceTest {
 
         when(userClient.getUserProfile(userId)).thenReturn(apiResponse);
 
+        // Run
         accountService.withdraw(request);
 
         assertEquals(600.0, account.getBalance());
@@ -247,14 +252,25 @@ class AccountServiceTest {
     @Test
     void get_account_shouldReturnAccount() {
         Long accountId = 1L;
+        UUID userId = UUID.randomUUID();
 
         Account account = new Account();
         account.setId(accountId);
         account.setBalance(100.0);
+        account.setUserId(userId);
 
         when(accountRepository.findById(accountId)).thenReturn(Optional.of(account));
 
-        Account result = accountService.getAccount(accountId);
+        // Mock UserClient
+        UserResponse userResponse = new UserResponse();
+        userResponse.setUsername("mock-user");
+
+        ApiResponse<UserResponse> apiResponse = new ApiResponse<>();
+        apiResponse.setResult(userResponse);
+
+        when(userClient.getUserProfile(userId)).thenReturn(apiResponse);
+
+        AccountResponse result = accountService.getAccount(accountId);
 
         // assert
         assertEquals(accountId, result.getId());
@@ -275,7 +291,16 @@ class AccountServiceTest {
         List<Account> accounts = List.of(account);
         when(accountRepository.findByUserId(uuid)).thenReturn(accounts);
 
-        List<Account> result = accountService.getAccountsByCustomer(uuid);
+        // Mock UserClient
+        UserResponse userResponse = new UserResponse();
+        userResponse.setUsername("mock-user");
+
+        ApiResponse<UserResponse> apiResponse = new ApiResponse<>();
+        apiResponse.setResult(userResponse);
+
+        when(userClient.getUserProfile(uuid)).thenReturn(apiResponse);
+
+        List<AccountResponse> result = accountService.getAccountsByCustomer(uuid);
 
         // assert
         assertEquals(result.size(), 1);

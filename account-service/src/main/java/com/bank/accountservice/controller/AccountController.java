@@ -23,12 +23,12 @@ public class AccountController {
     }
 
     @GetMapping("/{id}")
-    public Account get(@PathVariable Long id) {
+    public AccountResponse get(@PathVariable Long id) {
         return accountService.getAccount(id);
     }
 
     @GetMapping("/customer/{customerId}")
-    public List<Account> getByCustomer(@PathVariable UUID customerId) {
+    public List<AccountResponse> getByCustomer(@PathVariable UUID customerId) {
         return accountService.getAccountsByCustomer(customerId);
     }
 
@@ -52,7 +52,7 @@ public class AccountController {
 
     @GetMapping("/get-all")
     public ApiResponse<List<AccountResponse>> getAllAccount() {
-        List<AccountResponse> data =  accountService.getAllAccount();
+        List<AccountResponse> data = accountService.getAllAccount();
         return ApiResponse.<List<AccountResponse>>builder()
                 .code(1000)
                 .message("Success")

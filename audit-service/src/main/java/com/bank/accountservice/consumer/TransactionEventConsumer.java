@@ -1,5 +1,7 @@
 package com.bank.accountservice.consumer;
 
+import com.bank.accountservice.dto.UserResponse;
+import com.bank.accountservice.repository.httpclient.UserClient;
 import com.bank.accountservice.service.AuditLogService;
 import com.bank.common.event.TransactionEvent;
 import com.bank.common.event.TransferEvent;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Component;
 public class TransactionEventConsumer {
     private final AuditLogService auditLogService;
     private final ObjectMapper objectMapper;
+    private final UserClient userClient;
 
     @KafkaListener(topics = "transaction-events", groupId = "audit-service")
     @Retryable(
@@ -46,7 +49,8 @@ public class TransactionEventConsumer {
     public void transferEvent(String message) throws JsonProcessingException {
         TransferEvent event = objectMapper.readValue(message, TransferEvent.class);
         log.info("📥 Received transfer Event: {}", event);
-        auditLogService.save(event.getType(), "system", message);
+
+        auditLogService.save(event.getType(), event.getUserName(), message);
     }
 
 }

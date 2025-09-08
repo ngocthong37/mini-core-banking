@@ -9,8 +9,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.devteria.event.dto.NotificationEvent;
-import com.devteria.event.dto.UserCreatedEvent;
+import com.devteria.identity.dto.NotificationEvent;
+import com.devteria.identity.dto.UserCreatedEvent;
 import com.devteria.identity.constant.PredefinedRole;
 import com.devteria.identity.dto.request.UserCreationRequest;
 import com.devteria.identity.dto.request.UserUpdateRequest;

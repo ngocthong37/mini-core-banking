@@ -85,6 +85,7 @@ public class AuthenticationService {
         return AuthenticationResponse.builder()
                 .token(token)
                 .userName(user.getUsername())
+                .userId(user.getId())
                 .build();
     }
 

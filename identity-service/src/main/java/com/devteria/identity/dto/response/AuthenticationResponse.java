@@ -1,6 +1,7 @@
 package com.devteria.identity.dto.response;
 
 import java.util.Date;
+import java.util.UUID;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -14,4 +15,5 @@ public class AuthenticationResponse {
     String token;
     Date expiryTime;
     String userName;
+    UUID userId;
 }

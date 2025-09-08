@@ -17,7 +17,7 @@ public class WebClientConfiguration {
     @Bean
     WebClient webClient(){
         return WebClient.builder()
-                .baseUrl("http://identity-service:8082/identity")
+                .baseUrl("http://localhost:8082/identity")
                 .build();
     }
 

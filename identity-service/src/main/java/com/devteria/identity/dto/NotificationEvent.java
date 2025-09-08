@@ -1,4 +1,4 @@
-package com.devteria.event.dto;
+package com.devteria.identity.dto;
 
 import java.util.Map;
 

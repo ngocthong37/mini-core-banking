@@ -87,21 +87,49 @@ public class AccountService {
         }
         from.setBalance(from.getBalance() - request.getAmount());
         to.setBalance(to.getBalance() + request.getAmount());
+        UserResponse fromUserResponse = userClient.getUserProfile(from.getUserId()).getResult();
+        UserResponse toUserResponse = userClient.getUserProfile(to.getUserId()).getResult();
         accountRepository.save(from);
         accountRepository.save(to);
+        request.setFromUser(fromUserResponse.getUsername());
+        request.setToUser(toUserResponse.getUsername());
         handleTransfer(request);
     }
 
-    public Account getAccount(Long id) {
-        return accountRepository.findById(id).orElseThrow();
+    public AccountResponse getAccount(Long id) {
+        AccountResponse accountResponse = new AccountResponse();
+        Account account = accountRepository.findById(id).orElseThrow();
+        accountResponse.setId(account.getId());
+        accountResponse.setAccountNumber(account.getAccountNumber());
+        accountResponse.setBalance(account.getBalance());
+        accountResponse.setAccountType(account.getAccountType());
+        accountResponse.setCreatedAt(account.getCreatedAt());
+        UserResponse userResponse = userClient.getUserProfile(account.getUserId()).getResult();
+        accountResponse.setUserName(userResponse.getUsername());
+        return accountResponse;
     }
 
-    public List<Account> getAccountsByCustomer(UUID customerId) {
-        return accountRepository.findByUserId(customerId);
+    public List<AccountResponse> getAccountsByCustomer(UUID customerId) {
+        List<Account> accounts = accountRepository.findByUserId(customerId);
+        return accounts.stream()
+                .map(
+                        acc -> {
+                            UserResponse userResponse = userClient.getUserProfile(acc.getUserId()).getResult();
+                            return AccountResponse.builder()
+                                    .id(acc.getId())
+                                    .accountNumber(acc.getAccountNumber())
+                                    .balance(acc.getBalance())
+                                    .accountType(acc.getAccountType())
+                                    .isActive(acc.getIsActive())
+                                    .createdAt(acc.getCreatedAt())
+                                    .userName(userResponse.getUsername())
+                                    .build();
+                        }
+                ).toList();
     }
 
     public void handleTransfer(TransferRequest request) {
-        TransferEvent event = new TransferEvent("TRANSFER", request.getFromAccount(), request.getToAccount(), request.getAmount(), new Date());
+        TransferEvent event = new TransferEvent("TRANSFER", request.getFromAccount(), request.getFromUser(), request.getToAccount(), request.getToUser(), request.getAmount(), new Date(), request.getUserName());
         try {
             String message = objectMapper.writeValueAsString(event);
             kafkaTemplate.send("transfer-events", message);
@@ -115,19 +143,19 @@ public class AccountService {
         List<Account> accounts = accountRepository.findAll();
         return accounts.stream()
                 .map(
-                    acc -> {
-                        UserResponse userResponse = userClient.getUserProfile(acc.getUserId()).getResult();
-                        return AccountResponse.builder()
-                                .id(acc.getId())
-                                .accountNumber(acc.getAccountNumber())
-                                .balance(acc.getBalance())
-                                .accountType(acc.getAccountType())
-                                .isActive(acc.getIsActive())
-                                .createdAt(acc.getCreatedAt())
-                                .userName(userResponse.getUsername()) // hoặc .getUsername() tuỳ theo User model
-                                .build();
-                    }
-
+                        acc -> {
+                            UserResponse userResponse = userClient.getUserProfile(acc.getUserId()).getResult();
+                            return AccountResponse.builder()
+                                    .id(acc.getId())
+                                    .accountNumber(acc.getAccountNumber())
+                                    .balance(acc.getBalance())
+                                    .accountType(acc.getAccountType())
+                                    .isActive(acc.getIsActive())
+                                    .createdAt(acc.getCreatedAt())
+                                    .userId(acc.getUserId())
+                                    .userName(userResponse.getUsername())
+                                    .build();
+                        }
                 ).toList();
     }
 }
